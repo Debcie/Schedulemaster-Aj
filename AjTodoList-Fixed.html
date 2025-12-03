@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="true" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#fbf7f3" />
+  <title>Aj's Todo List</title>
+  <style>
+    :root {
+      --bg: #fbf7f3;
+      --panel: #fff;
+      --muted: #9b8f87;
+      --accent: #ff8a65;
+      --accent-2: #ffd59e;
+      --card: #fff7f5;
+      --shadow: 0 6px 18px rgba(18, 18, 18, 0.06);
+      --soft-shadow: 0 8px 20px rgba(16, 16, 16, 0.06);
+      --success: #8bd3a8;
+      --danger: #ffb3b3;
+      --text: #2b2b2b;
+      --radius: 14px;
+    }
+
+    :root.dark {
+      --bg: #0f1113;
+      --panel: #0b0c0d;
+      --muted: #9aa0a6;
+      --accent: #ff8a65;
+      --accent-2: #ffb86b;
+      --card: #121314;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+      --soft-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      --success: #2a8f62;
+      --danger: #8f2a2a;
+      --text: #eee;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg), #fff);
+      font-size: 16px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .sidebar {
+      width: 72px;
+      background: linear-gradient(180deg, var(--panel), rgba(255, 255, 255, 0.8));
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .menu {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .menu button {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      transition: all 0.2s;
+    }
+
+    .menu button:active {
+      transform: scale(0.95);
+    }
+
+    .menu button.active {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.02));
+      color: var(--text);
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .project {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .project .banner {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #42291b;
+      font-weight: 800;
+      font-size: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .project h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .project p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      background: var(--panel);
+      padding: 10px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      gap: 8px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .search input {
+      border: 0;
+      background: transparent;
+      outline: none;
+      flex: 1;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .search input::placeholder {
+      color: var(--muted);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 8px 12px;
+      border: 0;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      color: var(--text);
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      transition: all 0.15s;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      opacity: 0.9;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      box-shadow: none;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .add-btn {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: white;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 0;
+      cursor: pointer;
+      box-shadow: var(--soft-shadow);
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.15s;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .add-btn:active {
+      transform: scale(0.97);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      align-items: start;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 4px;
+    }
+
+    .board::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .board::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .board::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 3px;
+    }
+
+    .column {
+      background: var(--panel);
+      padding: 14px;
+      border-radius: 14px;
+      min-height: 300px;
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .column h3 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0;
+      font-size: 15px;
+      padding: 0;
+      font-weight: 600;
+    }
+
+    .column .drop {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 60px;
+      transition: background 0.2s;
+    }
+
+    .column .drop.over {
+      background: rgba(255, 138, 101, 0.08);
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card), rgba(255, 255, 255, 0.5));
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: grab;
+      transition: all 0.15s;
+      user-select: text;
+      -webkit-user-select: text;
+      min-height: 100px;
+      touch-action: none;
+    }
+
+    .card:active {
+      cursor: grabbing;
+    }
+
+    .card.dragging {
+      opacity: 0.4;
+      transform: scale(0.95);
+    }
+
+    .card .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card .title {
+      font-weight: 600;
+      font-size: 14px;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .label {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255, 138, 101, 0.12);
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.04);
+      white-space: nowrap;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .avatars {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .card .actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 16px;
+      min-width: 320px;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: var(--soft-shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal h2 {
+      margin: 0 0 16px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-row label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    input,
+    textarea,
+    select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: transparent;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--muted);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Tablet: 768px and below */
+    @media (max-width: 768px) {
+      .app {
+        flex-direction: column;
+        padding: 12px;
+        gap: 12px;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        flex-direction: row;
+        width: 100%;
+        height: auto;
+        min-height: 56px;
+        border-radius: 12px;
+        justify-content: space-around;
+        padding: 8px;
+        order: -1;
+      }
+
+      .logo {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+      }
+
+      .menu {
+        flex-direction: row;
+        width: 100%;
+        margin-top: 0;
+        gap: 6px;
+        flex: 1;
+        justify-content: center;
+      }
+
+      .menu button {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+      }
+
+      .main {
+        width: 100%;
+        gap: 12px;
+        height: auto;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 10px;
+        align-items: stretch;
+      }
+
+      .controls {
+        flex-direction: column;
+        gap: 8px;
+        flex: unset;
+        min-width: unset;
+      }
+
+      .search {
+        flex: 1;
+        min-width: unset;
+      }
+
+      .search input {
+        min-width: 100%;
+      }
+
+      .filters {
+        gap: 6px;
+      }
+
+      .btn {
+        flex: 1;
+        min-width: 0;
+        justify-content: center;
+      }
+
+      .add-btn {
+        width: 100%;
+      }
+
+      .board {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        overflow: visible;
+        flex: auto;
+      }
+
+      .column {
+        min-height: 250px;
+        padding: 12px;
+      }
+
+      .card {
+        min-height: 90px;
+      }
+
+      .card .title {
+        font-size: 13px;
+      }
+
+      .meta {
+        font-size: 11px;
+      }
+
+      .tag {
+        font-size: 10px;
+        padding: 3px 6px;
+      }
+
+      .label {
+        font-size: 10px;
+        padding: 3px 6px;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        font-size: 10px;
+      }
+
+      .project .banner {
+        width: 48px;
+        height: 48px;
+        font-size: 16px;
+      }
+
+      .project h1 {
+        font-size: 16px;
+      }
+
+      .project p {
+        font-size: 11px;
+      }
+    }
+
+    /* Mobile: 520px and below */
+    @media (max-width: 520px) {
+      .app {
+        padding: 8px;
+        gap: 8px;
+      }
+
+      .sidebar {
+        min-height: 52px;
+        padding: 6px;
+        gap: 0;
+      }
+
+      .logo {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+      }
+
+      .menu button {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+        min-width: 36px;
+        min-height: 44px;
+      }
+
+      .main {
+        gap: 8px;
+      }
+
+      .header {
+        gap: 8px;
+      }
+
+      .project {
+        width: 100%;
+      }
+
+      .controls {
+        gap: 6px;
+        width: 100%;
+      }
+
+      .search {
+        width: 100%;
+      }
+
+      .search input {
+        min-width: 100%;
+        font-size: 14px;
+      }
+
+      .filters {
+        gap: 4px;
+        width: 100%;
+      }
+
+      .btn {
+        min-height: 40px;
+        padding: 6px 8px;
+        font-size: 12px;
+        flex: 1;
+      }
+
+      .add-btn {
+        padding: 8px;
+        font-size: 12px;
+        width: 100%;
+        min-height: 40px;
+      }
+
+      .board {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .column {
+        min-height: 180px;
+        padding: 10px;
+      }
+
+      .column h3 {
+        font-size: 13px;
+      }
+
+      .card {
+        padding: 8px;
+        gap: 6px;
+        min-height: 80px;
+        border-radius: 10px;
+      }
+
+      .card .title {
+        font-size: 12px;
+      }
+
+      .card .top {
+        gap: 6px;
+      }
+
+      .meta {
+        font-size: 10px;
+      }
+
+      .tag {
+        font-size: 9px;
+        padding: 2px 6px;
+      }
+
+      .label {
+        font-size: 9px;
+        padding: 2px 6px;
+      }
+
+      .muted {
+        font-size: 11px;
+      }
+
+      .avatar {
+        width: 22px;
+        height: 22px;
+        font-size: 9px;
+      }
+
+      .avatars {
+        gap: 4px;
+      }
+
+      .project .banner {
+        width: 40px;
+        height: 40px;
+        font-size: 12px;
+      }
+
+      .project h1 {
+        font-size: 14px;
+      }
+
+      .project p {
+        font-size: 10px;
+      }
+
+      .tags {
+        gap: 4px;
+      }
+
+      .modal {
+        padding: 16px;
+        border-radius: 12px;
+        min-width: 100%;
+        max-width: 100%;
+      }
+
+      .modal h2 {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .form-row {
+        gap: 4px;
+      }
+
+      input,
+      textarea,
+      select {
+        padding: 8px;
+        font-size: 14px;
+      }
+
+      textarea {
+        min-height: 60px;
+      }
+
+      .modal-actions {
+        gap: 6px;
+      }
+
+      .modal-actions .btn {
+        min-width: 60px;
+        flex: 1;
+      }
+
+      .desc {
+        font-size: 11px;
+      }
+
+      .footer {
+        gap: 6px;
+        padding-top: 6px;
+      }
+    }
+
+    /* Small mobile: 380px and below */
+    @media (max-width: 380px) {
+      .app {
+        padding: 6px;
+        gap: 6px;
+      }
+
+      .sidebar {
+        min-height: 48px;
+        padding: 4px;
+      }
+
+      .logo {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+      }
+
+      .menu button {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+        min-height: 40px;
+      }
+
+      .controls {
+        gap: 4px;
+      }
+
+      .search input {
+        font-size: 12px;
+      }
+
+      .btn {
+        padding: 4px 6px;
+        font-size: 11px;
+        min-height: 40px;
+      }
+
+      .card {
+        padding: 6px;
+      }
+
+      .card .title {
+        font-size: 11px;
+      }
+
+      .meta {
+        font-size: 9px;
+      }
+
+      .board {
+        gap: 8px;
+      }
+
+      .column {
+        padding: 8px;
+        min-height: 160px;
+      }
+
+      .project h1 {
+        font-size: 13px;
+      }
+
+      .project .banner {
+        width: 36px;
+        height: 36px;
+        font-size: 11px;
+      }
+
+      .footer {
+        gap: 4px;
+      }
+    }
+
+    /* Touch device optimizations */
+    @media (hover: none) and (pointer: coarse) {
+      .btn,
+      button {
+        min-height: 44px;
+        min-width: 44px;
+      }
+
+      .card {
+        min-height: 90px;
+      }
+
+      input,
+      textarea,
+      select {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <div class="logo">AJ</div>
+      <div class="menu">
+        <button class="active" title="Home">🏠</button>
+        <button title="Calendar">📅</button>
+        <button title="Settings">⚙️</button>
+        <button id="themeToggle" title="Toggle theme">🌙</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="header">
+        <div class="project">
+          <div class="banner">Aj</div>
+          <div>
+            <h1>Aj's Todo List</h1>
+            <p class="muted">Warm pastel Kanban board</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="search">
+            <span>🔎</span>
+            <input id="searchInput" type="text" placeholder="Search tasks..." />
+          </div>
+          <div class="filters">
+            <label style="display:flex;align-items:center;gap:8px;">
+              <input id="serverToggle" type="checkbox" style="width:18px;height:18px" />
+              <span style="font-size:13px;color:var(--muted)">Server</span>
+            </label>
+            <button class="btn ghost" id="sortBtn">Sort</button>
+            <button class="add-btn" id="addTaskBtn">+ Task</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="board" id="board">
+        <section class="column" data-status="todo">
+          <h3>Todo <span class="muted">(<span id="count-todo">0</span>)</span></h3>
+          <div class="drop" data-status="todo"></div>
+        </section>
+
+        <section class="column" data-status="inprogress">
+          <h3>In Progress <span class="muted">(<span id="count-inprogress">0</span>)</span></h3>
+          <div class="drop" data-status="inprogress"></div>
+        </section>
+
+        <section class="column" data-status="completed">
+          <h3>Completed <span class="muted">(<span id="count-completed">0</span>)</span></h3>
+          <div class="drop" data-status="completed"></div>
+        </section>
+
+        <section class="column" data-status="overdue">
+          <h3>Overdue <span class="muted">(<span id="count-overdue">0</span>)</span></h3>
+          <div class="drop" data-status="overdue"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalRoot">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2 id="modalTitle">Add Task</h2>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Title *</label>
+          <input id="taskTitle" type="text" placeholder="Task name" required />
+        </div>
+        <div class="form-row">
+          <label>Status</label>
+          <select id="taskStatus">
+            <option value="todo">Todo</option>
+            <option value="inprogress">In Progress</option>
+            <option value="completed">Completed</option>
+            <option value="overdue">Overdue</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Due Date</label>
+          <input id="taskDate" type="date" />
+        </div>
+        <div class="form-row">
+          <label>Time</label>
+          <input id="taskTime" type="time" />
+        </div>
+        <div class="form-row">
+          <label>Tags</label>
+          <input id="taskTags" type="text" placeholder="design, urgent" />
+        </div>
+        <div class="form-row">
+          <label>Assignee</label>
+          <input id="taskAssignee" type="text" placeholder="AJ" />
+        </div>
+      </div>
+      <div class="form-row" style="margin-top: 8px">
+        <label>Description</label>
+        <textarea id="taskDesc" placeholder="Task details..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn ghost" id="cancelModal">Cancel</button>
+        <button class="add-btn" id="saveTaskBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initial task data
+    const TASKS_INIT = [
+      { id: genId(), title: "Plan onboarding", status: "todo", date: todayOffset(2), time: "10:00", tags: ["design", "ux"], assignee: "AJ", desc: "Design new user flow" },
+      { id: genId(), title: "Fix login bug", status: "inprogress", date: todayOffset(0), time: "14:00", tags: ["bug"], assignee: "MK", desc: "Token refresh issue" },
+      { id: genId(), title: "Email campaign", status: "completed", date: todayOffset(-3), time: "09:00", tags: ["marketing"], assignee: "LD", desc: "Holiday promo" },
+      { id: genId(), title: "Prepare invoice", status: "overdue", date: todayOffset(-1), time: "12:00", tags: ["finance"], assignee: "AJ", desc: "Client X invoice" }
+    ];
+
+    const STORAGE_KEY = 'ajTodoList.tasks';
+    const API_BASE = '/AjTodo/api.php'; // XAMPP: serve via http://localhost/AjTodo/api.php
+    let useServer = false;
+    let tasks = [];
+    let editingId = null;
+    const serverToggle = document.getElementById('serverToggle');
+    // create a small server status badge next to the toggle (DOM may be ready because script is at end)
+    const serverStatusEl = document.createElement('span');
+    serverStatusEl.id = 'serverStatus';
+    serverStatusEl.style.fontSize = '13px';
+    serverStatusEl.style.marginLeft = '8px';
+    serverStatusEl.style.color = 'var(--muted)';
+    if (serverToggle && serverToggle.parentNode) serverToggle.parentNode.appendChild(serverStatusEl);
+
+    function updateServerStatusUI() {
+      try {
+        const stored = localStorage.getItem('ajTodoList.useServer') === '1';
+        if (serverToggle) serverToggle.checked = stored;
+        useServer = !!(serverToggle && serverToggle.checked);
+        if (serverStatusEl) {
+          serverStatusEl.textContent = useServer ? 'Server: On' : 'Server: Off';
+          serverStatusEl.style.color = useServer ? 'var(--accent)' : 'var(--muted)';
+        }
+      } catch (e) { console.warn(e); }
+    }
+
+    // DOM refs
+    const modalRoot = document.getElementById('modalRoot');
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const saveTaskBtn = document.getElementById('saveTaskBtn');
+    const cancelModal = document.getElementById('cancelModal');
+    const searchInput = document.getElementById('searchInput');
+    const themeToggle = document.getElementById('themeToggle');
+    const board = document.getElementById('board');
+
+    // Form fields
+    const taskTitle = document.getElementById('taskTitle');
+    const taskStatus = document.getElementById('taskStatus');
+    const taskDate = document.getElementById('taskDate');
+    const taskTime = document.getElementById('taskTime');
+    const taskTags = document.getElementById('taskTags');
+    const taskAssignee = document.getElementById('taskAssignee');
+    const taskDesc = document.getElementById('taskDesc');
+    const modalTitle = document.getElementById('modalTitle');
+
+    // Init on DOM ready
+    async function init() {
+      // server toggle listener
+      try {
+        // initialize from localStorage and UI
+        updateServerStatusUI();
+        if (serverToggle) serverToggle.addEventListener('change', async (e) => {
+          useServer = !!e.target.checked;
+          try { localStorage.setItem('ajTodoList.useServer', useServer ? '1' : '0'); } catch (err) { }
+          updateServerStatusUI();
+          await loadTasks();
+          renderBoard();
+        });
+      } catch (e) { console.warn(e); }
+
+      await loadTasks();
+      renderBoard();
+      attachEventHandlers();
+      attachDropHandlers();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+
+    function attachEventHandlers() {
+      addTaskBtn.addEventListener('click', () => openModal());
+      cancelModal.addEventListener('click', closeModal);
+      saveTaskBtn.addEventListener('click', saveTask);
+      searchInput.addEventListener('input', renderBoard);
+      themeToggle.addEventListener('click', toggleTheme);
+      modalRoot.addEventListener('click', (e) => {
+        if (e.target === modalRoot) closeModal();
+      });
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    async function loadTasks() {
+      if (useServer) {
+        try {
+          const res = await fetch(API_BASE, { method: 'GET' });
+          if (!res.ok) throw new Error('Server error');
+          const json = await res.json();
+          tasks = Array.isArray(json) ? json : (json.tasks || []);
+          return;
+        } catch (e) {
+          console.warn('Server load error:', e);
+          // fallback to local
+        }
+      }
+
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        tasks = stored ? JSON.parse(stored) : TASKS_INIT.slice();
+      } catch (e) {
+        console.warn('Load error:', e);
+        tasks = TASKS_INIT.slice();
+      }
+    }
+
+    function saveTasks() {
+      if (useServer) {
+        // server operations are handled per-item (create/update/delete)
+        renderBoard();
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const query = (searchInput.value || '').toLowerCase().trim();
+      const cols = { todo: [], inprogress: [], completed: [], overdue: [] };
+
+      tasks.forEach((t) => {
+        if (query) {
+          const hay = (t.title + ' ' + (t.tags || []).join(' ') + ' ' + (t.desc || '')).toLowerCase();
+          if (!hay.includes(query)) return;
+        }
+        cols[t.status].push(t);
+      });
+
+      for (const status of ['todo', 'inprogress', 'completed', 'overdue']) {
+        const drop = document.querySelector(`.drop[data-status="${status}"]`);
+        const count = document.getElementById(`count-${status}`);
+        if (!drop) continue;
+        drop.innerHTML = '';
+        cols[status].forEach((t) => drop.appendChild(createCard(t)));
+        if (count) count.textContent = cols[status].length;
+      }
+    }
+
+    function createCard(task) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.draggable = true;
+      card.dataset.id = task.id;
+
+      card.addEventListener('dragstart', (e) => {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', task.id);
+        card.classList.add('dragging');
+      });
+      card.addEventListener('dragend', (e) => {
+        card.classList.remove('dragging');
+      });
+
+      const top = document.createElement('div');
+      top.className = 'top';
+
+      const title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = task.title;
+
+      const label = document.createElement('div');
+      label.className = 'label';
+      label.textContent = task.tags && task.tags.length ? task.tags[0] : '';
+
+      top.appendChild(title);
+      if (label.textContent) top.appendChild(label);
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = (task.date ? prettyDate(task.date) : '') + (task.time ? ' • ' + task.time : '');
+
+      card.appendChild(top);
+      if (meta.textContent) card.appendChild(meta);
+
+      if (task.desc) {
+        const desc = document.createElement('div');
+        desc.className = 'desc';
+        desc.textContent = task.desc;
+        card.appendChild(desc);
+      }
+
+      const tagsWrap = document.createElement('div');
+      tagsWrap.className = 'tags';
+      (task.tags || []).slice(0, 3).forEach((t) => {
+        const tag = document.createElement('div');
+        tag.className = 'tag';
+        tag.textContent = t;
+        tagsWrap.appendChild(tag);
+      });
+
+      const footer = document.createElement('div');
+      footer.className = 'footer';
+
+      const avatarWrap = document.createElement('div');
+      avatarWrap.className = 'avatars';
+      const av = document.createElement('div');
+      av.className = 'avatar';
+      av.textContent = (task.assignee || 'A').substring(0, 2).toUpperCase();
+      avatarWrap.appendChild(av);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.className = 'btn';
+      editBtn.textContent = '✏️';
+      editBtn.addEventListener('click', (e) => { e.stopPropagation(); openModal(task.id); });
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn';
+      delBtn.textContent = '🗑️';
+      delBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!confirm('Delete this task?')) return;
+        if (useServer) {
+          try {
+            const res = await fetch(API_BASE + '?id=' + encodeURIComponent(task.id), { method: 'DELETE' });
+            if (!res.ok) throw new Error('Delete failed');
+            tasks = tasks.filter((t) => t.id !== task.id);
+            saveTasks();
+          } catch (err) {
+            console.warn('Server delete error', err);
+            alert('Could not delete on server');
+          }
+        } else {
+          tasks = tasks.filter((t) => t.id !== task.id);
+          saveTasks();
+        }
+      });
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      footer.appendChild(tagsWrap);
+      footer.appendChild(avatarWrap);
+      footer.appendChild(actions);
+
+      card.appendChild(footer);
+
+      // Card click to edit
+      card.addEventListener('click', () => openModal(task.id));
+
+      // Touch support
+      card.addEventListener('touchstart', (e) => {
+        window._touchDragCandidate = { card, id: task.id, startX: e.touches[0].clientX, startY: e.touches[0].clientY };
+      });
+      card.addEventListener('touchend', () => {
+        window._touchDragCandidate = null;
+      });
+
+      return card;
+    }
+
+    function attachDropHandlers() {
+      const drops = document.querySelectorAll('.drop');
+      drops.forEach((d) => {
+        d.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          d.classList.add('over');
+        });
+        d.addEventListener('dragleave', (e) => {
+          d.classList.remove('over');
+        });
+        d.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          d.classList.remove('over');
+          const id = e.dataTransfer.getData('text/plain');
+          const status = d.dataset.status;
+          const task = tasks.find((t) => t.id === id);
+          if (task) {
+            task.status = status;
+            if (useServer) {
+              try {
+                const res = await fetch(API_BASE + '?id=' + encodeURIComponent(task.id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(task) });
+                const updated = await res.json();
+                const idx = tasks.findIndex((x) => x.id === task.id);
+                if (idx !== -1) tasks[idx] = updated;
+                renderBoard();
+              } catch (err) {
+                console.warn('Server update error', err);
+                saveTasks();
+              }
+            } else {
+              saveTasks();
+            }
+          }
+        });
+      });
+    }
+
+    function openModal(id = null) {
+      editingId = id;
+      if (id) {
+        modalTitle.textContent = 'Edit Task';
+        const task = tasks.find((t) => t.id === id);
+        if (task) {
+          taskTitle.value = task.title || '';
+          taskStatus.value = task.status || 'todo';
+          taskDate.value = task.date || '';
+          taskTime.value = task.time || '';
+          taskTags.value = (task.tags || []).join(', ');
+          taskAssignee.value = task.assignee || '';
+          taskDesc.value = task.desc || '';
+        }
+      } else {
+        modalTitle.textContent = 'Add Task';
+        taskTitle.value = '';
+        taskStatus.value = 'todo';
+        taskDate.value = '';
+        taskTime.value = '';
+        taskTags.value = '';
+        taskAssignee.value = '';
+        taskDesc.value = '';
+      }
+      modalRoot.classList.add('show');
+      setTimeout(() => {
+        try { taskTitle.focus(); } catch (e) { }
+      }, 100);
+    }
+
+    function closeModal() {
+      modalRoot.classList.remove('show');
+      editingId = null;
+    }
+
+    async function saveTask() {
+      const title = taskTitle.value.trim();
+      if (!title) {
+        alert('Please enter a task title');
+        taskTitle.focus();
+        return;
+      }
+
+      const data = {
+        title,
+        status: taskStatus.value,
+        date: taskDate.value || '',
+        time: taskTime.value || '',
+        tags: taskTags.value ? taskTags.value.split(',').map((s) => s.trim()).filter(Boolean) : [],
+        assignee: taskAssignee.value || '',
+        desc: taskDesc.value || ''
+      };
+
+      if (useServer) {
+        try {
+          if (editingId) {
+            data.id = editingId;
+            const res = await fetch(API_BASE + '?id=' + encodeURIComponent(editingId), {
+              method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+            });
+            const updated = await res.json();
+            const idx = tasks.findIndex((t) => t.id === editingId);
+            if (idx !== -1) tasks[idx] = updated;
+          } else {
+            // create
+            data.id = data.id || genId();
+            const res = await fetch(API_BASE, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+            });
+            const created = await res.json();
+            tasks.push(created);
+          }
+        } catch (e) {
+          console.warn('Server save error', e);
+        }
+      } else {
+        if (editingId) {
+          const idx = tasks.findIndex((t) => t.id === editingId);
+          if (idx !== -1) tasks[idx] = { ...tasks[idx], ...data };
+        } else {
+          tasks.push({ id: genId(), ...data });
+        }
+      }
+
+      saveTasks();
+      closeModal();
+    }
+
+    // Utils
+      // --- Server API helpers ---
+      async function apiGetTasks() {
+        const res = await fetch(API_BASE, { method: 'GET' });
+        if (!res.ok) throw new Error('API error');
+        return await res.json();
+      }
+
+      async function apiCreateTask(data) {
+        const res = await fetch(API_BASE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        if (!res.ok) throw new Error('Create failed');
+        return await res.json();
+      }
+
+      async function apiUpdateTask(id, data) {
+        const res = await fetch(API_BASE + '?id=' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        if (!res.ok) throw new Error('Update failed');
+        return await res.json();
+      }
+
+      async function apiDeleteTask(id) {
+        const res = await fetch(API_BASE + '?id=' + encodeURIComponent(id), { method: 'DELETE' });
+        if (!res.ok) throw new Error('Delete failed');
+        return true;
+      }
+
+    function genId() {
+      return 't_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function prettyDate(d) {
+      if (!d) return '';
+      const dt = new Date(d + 'T00:00:00');
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function todayOffset(days = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    // Keyboard shortcut
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'n' && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+        const modal = document.querySelector('.modal-backdrop.show');
+        if (!modal) openModal();
+      }
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Reattach drop handlers after render
+    const observer = new MutationObserver(() => {
+      attachDropHandlers();
+    });
+    observer.observe(board, { childList: true, subtree: true });
+  </script>
+</body>
+</html>
